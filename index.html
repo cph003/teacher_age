@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>巧猜老师的年龄 · 三步实验</title>
+    <style>
+        /* ========== 样式完全保持不变 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .student-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            padding: 15px 0;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .progress-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active .progress-dot {
+            background: #1e3c72;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.2);
+        }
+
+        .progress-step.completed .progress-dot {
+            background: #28a745;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-step.active .progress-label {
+            color: #1e3c72;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 25px 30px;
+        }
+
+        .exp-note {
+            background: #e7f3ff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #1e3c72;
+            font-size: 15px;
+            color: #2c3e50;
+        }
+
+        .exp-note p {
+            margin: 5px 0;
+        }
+
+        .login-form {
+            max-width: 400px;
+            margin: 20px auto 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #1e3c72;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.2);
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #1e3c72, #2a5298);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 60, 114, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .tip {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .age-grid {
+            background: #f0f4fa;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .grid-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .age-cell {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .age-cell.available {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .age-cell.excluded {
+            background: #e0e0e0;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .age-cell.guessed {
+            background: #ffc107;
+            color: #333;
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #ffc107;
+        }
+
+        .age-cell.correct {
+            background: #28a745;
+            color: white;
+            animation: pulse 0.5s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .guess-control {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .guess-input {
+            flex: 2;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 18px;
+        }
+
+        .guess-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: #1e3c72;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .guess-btn:hover {
+            background: #2a5298;
+        }
+
+        .version-switch {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .version-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .version-btn.basic.active {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .version-btn.explore.active {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .version-btn.challenge.active {
+            background: #fd7e14;
+            color: white;
+            border-color: #fd7e14;
+        }
+
+        .stats-panel {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 16px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 15px 0;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .feedback-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback-message.show {
+            display: block;
+        }
+
+        .feedback-high { background: #f8d7da; color: #721c24; }
+        .feedback-low { background: #d1ecf1; color: #0c5460; }
+        .feedback-correct { background: #d4edda; color: #155724; }
+
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fd7e14;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .conclusion-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .conclusion-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .fill-blank {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .fill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .fill-item input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100px;
+        }
+
+        /* 新判断题样式 */
+        .judge-scenario {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .scenario-desc {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        .scenario-numbers {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 20px;
+            text-align: center;
+            margin: 15px 0;
+            letter-spacing: 4px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .reason-input {
+            margin-top: 15px;
+        }
+
+        .reason-input textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 5px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .other-input {
+            margin-left: 28px;
+            margin-top: 5px;
+        }
+
+        .other-input input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .common-point {
+            margin-top: 15px;
+        }
+
+        .common-point textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 5px;
+            resize: vertical;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .rounds-info {
+            background: #e7f3ff;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+
+        .next-round-container {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            border-left: 5px solid #28a745;
+            display: none;
+        }
+
+        .next-round-container.show {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submit-status {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .submit-status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .submit-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== 登录页面 ==================== -->
+    <div id="login-page" class="page active">
+        <div class="header">
+            <h2>巧猜老师的年龄</h2>
+            <div>三步实验 · 折半查找</div>
+        </div>
+        <div class="content">
+            <div class="login-form">
+                <div class="form-group">
+                    <label>🏫 班级</label>
+                    <input type="text" id="class-input" placeholder="例如：501、502" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>👤 姓名</label>
+                    <input type="text" id="name-input" placeholder="请输入你的姓名" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>🪑 座位号 (1-56)</label>
+                    <input type="number" id="seat-input" min="1" max="56" placeholder="请输入1-56之间的数字">
+                </div>
+                <button class="btn btn-primary" id="login-btn">开始实验</button>
+                <div class="tip">座位号用于记录，请如实填写</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 实验一：自由猜想 ==================== -->
+    <div id="exp1-page" class="page">
+        <div class="header">
+            <h2>第一步：自由猜想实验</h2>
+            <div class="student-info" id="exp1-student-info"></div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-step active"><div class="progress-dot"></div><div class="progress-label">实验一</div></div>
+            <div class="progress-step"><div class="progress-dot"></div><div class="progress-label">实验二</div></div>
+            <div class="progress-step"><div class="progress-dot"></div><div class="progress-label">结论</div></div>
+        </div>
+        <div class="content">
+            <div class="exp-note">
+                <p>🔬 【实验说明】</p>
+                <p>• 你可以反复进行多轮实验（每次目标年龄会变化）</p>
+                <p>• 猜对后自动保存本轮数据，点击“开始下一轮”继续</p>
+                <p>• 建议至少完成3轮，完成后点击下方“完成实验一，提交数据”</p>
+            </div>
+
+            <div id="exp1-current-round">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3>🎯 当前第 <span id="exp1-round-counter">1</span> 轮</h3>
+                    <span style="background: #6c757d; color: white; padding: 5px 15px; border-radius: 20px;">目标年龄已隐藏</span>
+                </div>
+                <div class="range-display" id="exp1-range">20 ~ 50</div>
+                <div class="age-grid" id="exp1-grid"></div>
+                <div class="guess-control">
+                    <input type="number" id="exp1-guess" class="guess-input" min="20" max="50" placeholder="输入20-50">
+                    <button class="guess-btn" id="exp1-guess-btn">猜测</button>
+                </div>
+                <div id="exp1-feedback" class="feedback-message"></div>
+            </div>
+
+            <!-- 下一轮提示区 -->
+            <div class="next-round-container" id="exp1-next-round">
+                <div style="font-size: 18px; margin-bottom: 10px;">✅ 第 <span id="exp1-completed-round-number">1</span> 轮已完成！</div>
+                <button class="btn btn-info" id="exp1-start-next-round">开始第 <span id="exp1-next-round-number">2</span> 轮</button>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stats-row"><span>📊 本轮猜测次数：</span><span id="exp1-current-count">0</span></div>
+            </div>
+
+            <div class="rounds-info" id="exp1-rounds-info">
+                <p>📋 已完成 <span id="exp1-completed-rounds">0</span> 轮</p>
+                <div id="exp1-rounds-list" style="font-size: 14px; margin-top: 8px;"></div>
+            </div>
+
+            <div class="stats-panel">
+                <div style="font-weight: bold; margin-bottom: 10px;">📋 本轮猜测历史</div>
+                <div class="history-list" id="exp1-history"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="exp1-reset-round">🔄 重新开始本轮</button>
+                <button class="btn btn-success" id="exp1-submit">📤 完成实验一，提交数据</button>
+            </div>
+            <div id="exp1-submit-status" class="submit-status"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 实验二：规律验证 ==================== -->
+    <div id="exp2-page" class="page">
+        <div class="header">
+            <h2>第二步：规律验证实验</h2>
+            <div class="student-info" id="exp2-student-info"></div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-step completed"><div class="progress-dot"></div><div class="progress-label">实验一</div></div>
+            <div class="progress-step active"><div class="progress-dot"></div><div class="progress-label">实验二</div></div>
+            <div class="progress-step"><div class="progress-dot"></div><div class="progress-label">结论</div></div>
+        </div>
+        <div class="content">
+            <div class="exp-note">
+                <p>🔬 【实验说明】</p>
+                <p>• 请用“每次都猜中间数”的方法进行多轮实验</p>
+                <p>• 猜对后自动保存本轮数据，点击“开始下一轮”继续</p>
+                <p>• 建议完成5轮，完成后点击下方“完成实验二，提交数据”</p>
+            </div>
+
+            <div class="version-switch" id="exp2-version-switch">
+                <button class="version-btn basic active" data-version="basic">基础版</button>
+                <button class="version-btn explore" data-version="explore">探究版</button>
+                <button class="version-btn challenge" data-version="challenge">挑战版</button>
+            </div>
+
+            <div id="exp2-current-round">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3>🎯 当前第 <span id="exp2-round-counter">1</span> 轮</h3>
+                </div>
+                <div class="range-display" id="exp2-range">20 ~ 50</div>
+                <div class="age-grid" id="exp2-grid"></div>
+                <div id="exp2-version-specific"></div>
+                <div class="guess-control">
+                    <input type="number" id="exp2-guess" class="guess-input" min="20" max="50" placeholder="输入20-50">
+                    <button class="guess-btn" id="exp2-guess-btn">猜测</button>
+                </div>
+                <div id="exp2-feedback" class="feedback-message"></div>
+            </div>
+
+            <!-- 下一轮提示区 -->
+            <div class="next-round-container" id="exp2-next-round">
+                <div style="font-size: 18px; margin-bottom: 10px;">✅ 第 <span id="exp2-completed-round-number">1</span> 轮已完成！</div>
+                <button class="btn btn-info" id="exp2-start-next-round">开始第 <span id="exp2-next-round-number">2</span> 轮</button>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stats-row"><span>📊 本轮猜测次数：</span><span id="exp2-current-count">0</span></div>
+            </div>
+
+            <div class="rounds-info" id="exp2-rounds-info">
+                <p>📋 已完成 <span id="exp2-completed-rounds">0</span> 轮</p>
+                <div id="exp2-rounds-list" style="font-size: 14px; margin-top: 8px;"></div>
+            </div>
+
+            <div class="stats-panel">
+                <div style="font-weight: bold; margin-bottom: 10px;">📋 本轮猜测历史</div>
+                <div class="history-list" id="exp2-history"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="exp2-reset-round">🔄 重新开始本轮</button>
+                <button class="btn btn-success" id="exp2-submit">📤 完成实验二，提交数据</button>
+            </div>
+            <div id="exp2-submit-status" class="submit-status"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 实验结论页面（修改版） ==================== -->
+    <div id="conclusion-page" class="page">
+        <div class="header">
+            <h2>第三步：实验结论</h2>
+            <div class="student-info" id="conclusion-student-info"></div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-step completed"><div class="progress-dot"></div><div class="progress-label">实验一</div></div>
+            <div class="progress-step completed"><div class="progress-dot"></div><div class="progress-label">实验二</div></div>
+            <div class="progress-step active"><div class="progress-dot"></div><div class="progress-label">结论</div></div>
+        </div>
+        <div class="content">
+            <!-- 回顾数据（从 exp1Summary 和 exp2Summary 读取） -->
+            <div class="rounds-info" id="conclusion-review">
+                <p>📊 你的实验数据回顾</p>
+                <div id="conclusion-review-content">加载中...</div>
+            </div>
+
+            <!-- 第一部分：总结填空 -->
+            <div class="conclusion-section">
+                <div class="conclusion-title">📝 总结填空</div>
+                <div class="fill-blank">
+                    <div class="fill-item"><span>1. 每次都猜</span><input type="text" id="fill1" placeholder="______"><span>数，每次能排除</span><input type="text" id="fill2" placeholder="______"><span>数据。</span></div>
+                    <div class="fill-item"><span>2. 在20-50范围内，用这种方法最差</span><input type="text" id="fill3" placeholder="______"><span>次一定能猜中，最少</span><input type="text" id="fill4" placeholder="______"><span>次就能猜中。</span></div>
+                    <div class="fill-item"><span>3. 这种方法叫</span><input type="text" id="fill5" placeholder="______"><span>，也叫</span><input type="text" id="fill6" placeholder="______"><span>。</span></div>
+                </div>
+            </div>
+
+            <!-- 第二部分：判断题（修改为找小球游戏） -->
+            <div class="conclusion-section">
+                <div class="conclusion-title">🎯 找小球游戏</div>
+                <div class="judge-scenario">
+                    <div class="scenario-desc">
+                        在序号分别为以下的一堆无序的小球中找7号球：
+                    </div>
+                    <div class="scenario-numbers">
+                        1 · 4 · 3 · 2 · 9 · 5 · 7 · 6 · 8
+                    </div>
+                    <div class="scenario-desc">
+                        可以用折半查找吗？
+                    </div>
+                    
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="binarySearch" id="canUse" value="能">
+                            <label for="canUse">能</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="binarySearch" id="cannotUse" value="不能">
+                            <label for="cannotUse">不能</label>
+                        </div>
+                    </div>
+
+                    <div class="reason-input">
+                        <label><strong>理由：</strong></label>
+                        <textarea id="judgeReason" rows="3" placeholder="请填写你的理由..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 第三部分：多选题 -->
+            <div class="conclusion-section">
+                <div class="conclusion-title">🔍 多选题（生活中哪些地方可以用折半查找？）</div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" id="app1" value="查字典"><label for="app1">查字典（按拼音顺序）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app2" value="找快递（按编号）"><label for="app2">找快递（按编号排列）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app3" value="翻电话本"><label for="app3">翻电话本（按姓名拼音）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app4" value="猜商品价格"><label for="app4">猜商品价格（价格范围已知）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app5" value="图书馆找书"><label for="app5">图书馆找书（按索书号）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app6" value="找学号"><label for="app6">找学号（按大小顺序）</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="app7" value="其他"><label for="app7">其他</label></div>
+                    <div class="other-input" id="other-input-container" style="display: none;"><input type="text" id="app-other" placeholder="请填写其他应用"></div>
+                </div>
+                <div class="common-point">
+                    <label><strong>这些地方有什么共同点？</strong></label>
+                    <textarea id="common-point" rows="2" placeholder="请填写你的发现..."></textarea>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-success" id="conclusion-submit">📤 提交结论，完成实验</button>
+            </div>
+            <div id="conclusion-submit-status" class="submit-status"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 配置 ====================
+        const API_URL = 'https://quickform.cn/api/pw6k0k6aye';
+        
+        // ==================== 全局变量 ====================
+        let currentUser = { class: '', name: '', seatNumber: null };
+        
+        // 实验一数据
+        let exp1Rounds = [];
+        let exp1CurrentRound = {
+            targetAge: Math.floor(Math.random() * 31) + 20,
+            min: 20, max: 50,
+            history: [],
+            excludedAges: [],
+            guessedCells: [],
+            totalGuesses: 0,
+            roundCompleted: false
+        };
+        
+        // 实验二数据
+        let exp2Rounds = [];
+        let exp2CurrentRound = {
+            targetAge: Math.floor(Math.random() * 31) + 20,
+            min: 20, max: 50,
+            history: [],
+            excludedAges: [],
+            guessedCells: [],
+            totalGuesses: 0,
+            version: 'basic',
+            startTime: null,
+            timerInterval: null,
+            currentTime: 0,
+            roundCompleted: false
+        };
+
+        // ==================== 新增：用于结论页面的回顾数据 ====================
+        let exp1Summary = { rounds: [], minGuesses: 0, maxGuesses: 0, totalRounds: 0 };
+        let exp2Summary = { rounds: [], minGuesses: 0, maxGuesses: 0, totalRounds: 0 };
+
+        // ==================== 页面切换 ====================
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            // 如果进入结论页面，更新回顾数据
+            if (pageId === 'conclusion-page') {
+                updateConclusionReview();
+            }
+        }
+
+        // ==================== 更新结论页面回顾数据 ====================
+        function updateConclusionReview() {
+            const reviewContent = document.getElementById('conclusion-review-content');
+            
+            if (exp1Summary.totalRounds === 0 && exp2Summary.totalRounds === 0) {
+                reviewContent.innerHTML = '<p>暂无实验数据</p>';
+                return;
+            }
+            
+            let html = '';
+            if (exp1Summary.totalRounds > 0) {
+                html += `<p>🔹 实验一（自由猜想）：共 ${exp1Summary.totalRounds} 轮，最少 ${exp1Summary.minGuesses} 次，最多 ${exp1Summary.maxGuesses} 次</p>`;
+            } else {
+                html += '<p>🔹 实验一：暂无数据</p>';
+            }
+            
+            if (exp2Summary.totalRounds > 0) {
+                html += `<p>🔹 实验二（规律验证）：共 ${exp2Summary.totalRounds} 轮，最少 ${exp2Summary.minGuesses} 次，最多 ${exp2Summary.maxGuesses} 次</p>`;
+            } else {
+                html += '<p>🔹 实验二：暂无数据</p>';
+            }
+            
+            reviewContent.innerHTML = html;
+        }
+
+        // ==================== 登录 ====================
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const classVal = document.getElementById('class-input').value.trim();
+            const nameVal = document.getElementById('name-input').value.trim();
+            const seatVal = parseInt(document.getElementById('seat-input').value);
+
+            if (!classVal || !nameVal || !seatVal) { alert('请填写完整信息！'); return; }
+            if (seatVal < 1 || seatVal > 56) { alert('座位号必须是1-56之间的数字！'); return; }
+
+            currentUser = { class: classVal, name: nameVal, seatNumber: seatVal };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            document.getElementById('exp1-student-info').textContent = `${classVal} ${nameVal} (${seatVal}号)`;
+            document.getElementById('exp2-student-info').textContent = `${classVal} ${nameVal} (${seatVal}号)`;
+            document.getElementById('conclusion-student-info').textContent = `${classVal} ${nameVal} (${seatVal}号)`;
+            
+            resetExp1Round();
+            showPage('exp1-page');
+        });
+
+        // ==================== 实验一核心函数 ====================
+        function renderExp1Grid() {
+            const grid = document.getElementById('exp1-grid');
+            grid.innerHTML = '';
+            let row = document.createElement('div'); row.className = 'grid-row';
+            for (let age = 20; age <= 50; age++) {
+                const cell = document.createElement('div');
+                cell.className = 'age-cell';
+                cell.textContent = age;
+                if (age === exp1CurrentRound.targetAge && exp1CurrentRound.history.length > 0 && exp1CurrentRound.history[exp1CurrentRound.history.length-1] === exp1CurrentRound.targetAge)
+                    cell.classList.add('correct');
+                else if (exp1CurrentRound.excludedAges.includes(age)) cell.classList.add('excluded');
+                else if (exp1CurrentRound.guessedCells.includes(age)) cell.classList.add('guessed');
+                else cell.classList.add('available');
+                row.appendChild(cell);
+                if (age % 10 === 9 || age === 50) { grid.appendChild(row); row = document.createElement('div'); row.className = 'grid-row'; }
+            }
+        }
+
+        function updateExp1Display() {
+            document.getElementById('exp1-range').textContent = `${exp1CurrentRound.min} ~ ${exp1CurrentRound.max}`;
+            document.getElementById('exp1-current-count').textContent = exp1CurrentRound.totalGuesses;
+            renderExp1Grid();
+        }
+
+        function addExp1History(guess, result) {
+            const list = document.getElementById('exp1-history');
+            const item = document.createElement('div'); item.className = 'history-item';
+            item.innerHTML = `<span>第 ${exp1CurrentRound.history.length+1} 次：${guess} 岁</span><span>${result === 'high'?'猜大了↑':result==='low'?'猜小了↓':'猜对了✓'}</span>`;
+            list.prepend(item);
+            exp1CurrentRound.history.push({guess, result});
+            exp1CurrentRound.totalGuesses++;
+        }
+
+        function saveExp1Round() {
+            if (exp1CurrentRound.history.length === 0) return false;
+            
+            exp1Rounds.push({
+                targetAge: exp1CurrentRound.targetAge,
+                guessHistory: exp1CurrentRound.history.map(h => h.guess),
+                firstGuess: exp1CurrentRound.history[0].guess,
+                totalGuesses: exp1CurrentRound.totalGuesses
+            });
+            
+            document.getElementById('exp1-completed-rounds').textContent = exp1Rounds.length;
+            const listDiv = document.getElementById('exp1-rounds-list');
+            listDiv.innerHTML = `已完成的轮次：` + exp1Rounds.map((r, idx) => `第${idx+1}轮(${r.totalGuesses}次)`).join(' · ');
+            
+            return true;
+        }
+
+        function startNewExp1Round() {
+            exp1CurrentRound = {
+                targetAge: Math.floor(Math.random() * 31) + 20,
+                min: 20, max: 50,
+                history: [], excludedAges: [], guessedCells: [], totalGuesses: 0,
+                roundCompleted: false
+            };
+            document.getElementById('exp1-history').innerHTML = '';
+            document.getElementById('exp1-feedback').className = 'feedback-message';
+            document.getElementById('exp1-feedback').style.display = 'none';
+            document.getElementById('exp1-next-round').classList.remove('show');
+            document.getElementById('exp1-round-counter').textContent = exp1Rounds.length + 1;
+            updateExp1Display();
+        }
+
+        document.getElementById('exp1-guess-btn').addEventListener('click', () => {
+            if (exp1CurrentRound.roundCompleted) {
+                alert('本轮已经完成，请点击“开始下一轮”继续实验');
+                return;
+            }
+
+            const input = document.getElementById('exp1-guess');
+            const guess = parseInt(input.value);
+            if (isNaN(guess) || guess < 20 || guess > 50) { alert('请输入20-50之间的整数！'); return; }
+            if (exp1CurrentRound.excludedAges.includes(guess)) { alert('这个年龄已经被排除啦！'); return; }
+
+            exp1CurrentRound.guessedCells.push(guess);
+            let result, fb;
+            if (guess > exp1CurrentRound.targetAge) {
+                result = 'high';
+                for (let i=guess; i<=exp1CurrentRound.max; i++) if(!exp1CurrentRound.excludedAges.includes(i)) exp1CurrentRound.excludedAges.push(i);
+                exp1CurrentRound.max = guess-1;
+                fb = `猜大了！年龄小于 ${guess} 岁`;
+                document.getElementById('exp1-feedback').className = 'feedback-message show feedback-high';
+            } else if (guess < exp1CurrentRound.targetAge) {
+                result = 'low';
+                for (let i=exp1CurrentRound.min; i<=guess; i++) if(!exp1CurrentRound.excludedAges.includes(i)) exp1CurrentRound.excludedAges.push(i);
+                exp1CurrentRound.min = guess+1;
+                fb = `猜小了！年龄大于 ${guess} 岁`;
+                document.getElementById('exp1-feedback').className = 'feedback-message show feedback-low';
+            } else {
+                result = 'correct';
+                fb = `恭喜！猜对了！年龄就是 ${guess} 岁`;
+                document.getElementById('exp1-feedback').className = 'feedback-message show feedback-correct';
+                
+                saveExp1Round();
+                exp1CurrentRound.roundCompleted = true;
+                
+                document.getElementById('exp1-completed-round-number').textContent = exp1Rounds.length;
+                document.getElementById('exp1-next-round-number').textContent = exp1Rounds.length + 1;
+                document.getElementById('exp1-next-round').classList.add('show');
+            }
+            document.getElementById('exp1-feedback').textContent = fb;
+            addExp1History(guess, result);
+            updateExp1Display();
+            input.value = '';
+        });
+
+        document.getElementById('exp1-start-next-round').addEventListener('click', () => {
+            startNewExp1Round();
+        });
+
+        function resetExp1Round() {
+            if (exp1CurrentRound.roundCompleted) {
+                alert('本轮已经完成，不能重置。如需重新开始，请点击“开始下一轮”开始新的一轮。');
+                return;
+            }
+            exp1CurrentRound = {
+                targetAge: Math.floor(Math.random() * 31) + 20,
+                min: 20, max: 50,
+                history: [], excludedAges: [], guessedCells: [], totalGuesses: 0,
+                roundCompleted: false
+            };
+            document.getElementById('exp1-history').innerHTML = '';
+            document.getElementById('exp1-feedback').className = 'feedback-message';
+            document.getElementById('exp1-feedback').style.display = 'none';
+            updateExp1Display();
+        }
+
+        document.getElementById('exp1-reset-round').addEventListener('click', resetExp1Round);
+
+        // ==================== 实验一提交 ====================
+        document.getElementById('exp1-submit').addEventListener('click', async () => {
+            if (exp1CurrentRound.history.length > 0 && !exp1CurrentRound.roundCompleted) {
+                if (!confirm('当前轮还未完成，是否放弃本轮数据直接提交已保存的轮次？')) {
+                    return;
+                }
+            }
+            
+            if (exp1Rounds.length === 0) {
+                alert('至少需要完成一轮实验才能提交！');
+                return;
+            }
+
+            const statusDiv = document.getElementById('exp1-submit-status');
+            statusDiv.className = 'submit-status';
+            statusDiv.textContent = '⏳ 正在提交数据...';
+            statusDiv.style.display = 'block';
+
+            let successCount = 0;
+            let failCount = 0;
+
+            for (let i = 0; i < exp1Rounds.length; i++) {
+                const round = exp1Rounds[i];
+                const data = {
+                    class: currentUser.class,
+                    name: currentUser.name,
+                    seatNumber: currentUser.seatNumber,
+                    step: '实验一',
+                    stepName: '自由猜想',
+                    targetAge: round.targetAge,
+                    guessHistory: round.guessHistory,
+                    firstGuess: round.firstGuess,
+                    totalGuesses: round.totalGuesses,
+                    roundIndex: i + 1,
+                    totalRounds: exp1Rounds.length,
+                    timestamp: new Date().toISOString()
+                };
+
+                try {
+                    const res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (res.ok) {
+                        successCount++;
+                        statusDiv.textContent = `⏳ 正在提交... (${successCount}/${exp1Rounds.length})`;
+                    } else {
+                        failCount++;
+                        console.error(`第${i+1}轮提交失败:`, await res.text());
+                    }
+                } catch (e) {
+                    failCount++;
+                    console.error(`第${i+1}轮网络错误:`, e);
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            if (failCount === 0) {
+                statusDiv.className = 'submit-status success';
+                statusDiv.textContent = `✓ 全部 ${successCount} 轮数据提交成功！`;
+                
+                // ===== 新增：保存实验一统计数据到 exp1Summary =====
+                exp1Summary = {
+                    rounds: [...exp1Rounds],
+                    minGuesses: Math.min(...exp1Rounds.map(r => r.totalGuesses)),
+                    maxGuesses: Math.max(...exp1Rounds.map(r => r.totalGuesses)),
+                    totalRounds: exp1Rounds.length
+                };
+                
+                exp1Rounds = [];
+                document.getElementById('exp1-completed-rounds').textContent = '0';
+                document.getElementById('exp1-rounds-list').innerHTML = '';
+                document.getElementById('exp1-round-counter').textContent = '1';
+                document.getElementById('exp1-next-round').classList.remove('show');
+                
+                setTimeout(() => {
+                    resetExp2Round();
+                    showPage('exp2-page');
+                }, 1500);
+            } else {
+                statusDiv.className = 'submit-status error';
+                statusDiv.textContent = `❌ 提交完成：${successCount}轮成功，${failCount}轮失败，请重试失败的轮次。`;
+            }
+        });
+
+        // ==================== 实验二核心函数 ====================
+        function renderExp2Grid() {
+            const grid = document.getElementById('exp2-grid');
+            grid.innerHTML = '';
+            let row = document.createElement('div'); row.className = 'grid-row';
+            for (let age = 20; age <= 50; age++) {
+                const cell = document.createElement('div');
+                cell.className = 'age-cell';
+                cell.textContent = age;
+                if (age === exp2CurrentRound.targetAge && exp2CurrentRound.history.length > 0 && exp2CurrentRound.history[exp2CurrentRound.history.length-1] === exp2CurrentRound.targetAge)
+                    cell.classList.add('correct');
+                else if (exp2CurrentRound.excludedAges.includes(age)) cell.classList.add('excluded');
+                else if (exp2CurrentRound.guessedCells.includes(age)) cell.classList.add('guessed');
+                else cell.classList.add('available');
+                row.appendChild(cell);
+                if (age % 10 === 9 || age === 50) { grid.appendChild(row); row = document.createElement('div'); row.className = 'grid-row'; }
+            }
+        }
+
+        function updateExp2Display() {
+            document.getElementById('exp2-range').textContent = `${exp2CurrentRound.min} ~ ${exp2CurrentRound.max}`;
+            document.getElementById('exp2-current-count').textContent = exp2CurrentRound.totalGuesses;
+            renderExp2Grid();
+            updateVersionSpecific();
+        }
+
+        function addExp2History(guess, result) {
+            const list = document.getElementById('exp2-history');
+            const item = document.createElement('div'); item.className = 'history-item';
+            item.innerHTML = `<span>第 ${exp2CurrentRound.history.length+1} 次：${guess} 岁</span><span>${result === 'high'?'猜大了↑':result==='low'?'猜小了↓':'猜对了✓'}</span>`;
+            list.prepend(item);
+            exp2CurrentRound.history.push({guess, result});
+            exp2CurrentRound.totalGuesses++;
+        }
+
+        function updateVersionSpecific() {
+            const container = document.getElementById('exp2-version-specific');
+            const mid = Math.floor((exp2CurrentRound.min + exp2CurrentRound.max)/2);
+            const total = 31;
+            const excluded = exp2CurrentRound.excludedAges.length;
+            const remaining = total - excluded;
+            const excludeRatio = Math.round((excluded/total)*100);
+            
+            if (exp2CurrentRound.version === 'basic') {
+                container.innerHTML = `<div class="stats-panel" style="border-left:5px solid #1e3c72;"><div class="stats-row"><span>💡 建议猜中间值：</span><span style="font-weight:bold;">${mid}</span></div><div class="stats-row"><span>📊 剩余可能个数：</span><span>${exp2CurrentRound.max - exp2CurrentRound.min + 1}</span></div></div>`;
+            } else if (exp2CurrentRound.version === 'explore') {
+                container.innerHTML = `<div class="stats-panel" style="border-left:5px solid #28a745;"><div class="stats-row"><span>剩余可能：</span><span>${remaining}个</span></div><div class="stats-row"><span>已排除：</span><span>${excluded}个</span></div><div class="stats-row"><span>排除比例：</span><span>${excludeRatio}%</span></div><div class="stats-row"><span>中间值：</span><span style="font-weight:bold;">${mid}</span></div></div>`;
+            } else if (exp2CurrentRound.version === 'challenge') {
+                container.innerHTML = `<div class="timer" id="exp2-timer">⏱️ 00:00</div>`;
+                if (exp2CurrentRound.timerInterval) {
+                    const m = Math.floor(exp2CurrentRound.currentTime/60);
+                    const s = exp2CurrentRound.currentTime%60;
+                    document.getElementById('exp2-timer').textContent = `⏱️ ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }
+            }
+        }
+
+        document.querySelectorAll('#exp2-version-switch .version-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (exp2CurrentRound.roundCompleted) {
+                    alert('本轮已经完成，不能切换版本。请先开始下一轮。');
+                    return;
+                }
+                document.querySelectorAll('#exp2-version-switch .version-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                exp2CurrentRound.version = btn.dataset.version;
+                updateVersionSpecific();
+            });
+        });
+
+        function saveExp2Round() {
+            if (exp2CurrentRound.history.length === 0) return false;
+            
+            const roundData = {
+                targetAge: exp2CurrentRound.targetAge,
+                guessHistory: exp2CurrentRound.history.map(h => h.guess),
+                firstGuess: exp2CurrentRound.history[0].guess,
+                totalGuesses: exp2CurrentRound.totalGuesses,
+                version: exp2CurrentRound.version
+            };
+            
+            if (exp2CurrentRound.version === 'challenge') {
+                roundData.timeSpent = exp2CurrentRound.currentTime;
+            }
+            
+            exp2Rounds.push(roundData);
+            
+            document.getElementById('exp2-completed-rounds').textContent = exp2Rounds.length;
+            const listDiv = document.getElementById('exp2-rounds-list');
+            listDiv.innerHTML = `已完成的轮次：` + exp2Rounds.map((r, idx) => {
+                const timeStr = r.timeSpent ? ` ${r.timeSpent}秒` : '';
+                return `第${idx+1}轮(${r.totalGuesses}次${timeStr})`;
+            }).join(' · ');
+            
+            return true;
+        }
+
+        function startNewExp2Round() {
+            if (exp2CurrentRound.timerInterval) {
+                clearInterval(exp2CurrentRound.timerInterval);
+                exp2CurrentRound.timerInterval = null;
+            }
+            
+            exp2CurrentRound = {
+                targetAge: Math.floor(Math.random() * 31) + 20,
+                min: 20, max: 50,
+                history: [], excludedAges: [], guessedCells: [], totalGuesses: 0,
+                version: exp2CurrentRound.version,
+                startTime: null, timerInterval: null, currentTime: 0,
+                roundCompleted: false
+            };
+            document.getElementById('exp2-history').innerHTML = '';
+            document.getElementById('exp2-feedback').className = 'feedback-message';
+            document.getElementById('exp2-feedback').style.display = 'none';
+            document.getElementById('exp2-next-round').classList.remove('show');
+            document.getElementById('exp2-round-counter').textContent = exp2Rounds.length + 1;
+            updateExp2Display();
+        }
+
+        document.getElementById('exp2-guess-btn').addEventListener('click', () => {
+            if (exp2CurrentRound.roundCompleted) {
+                alert('本轮已经完成，请点击“开始下一轮”继续实验');
+                return;
+            }
+
+            const input = document.getElementById('exp2-guess');
+            const guess = parseInt(input.value);
+            if (isNaN(guess) || guess < 20 || guess > 50) { alert('请输入20-50之间的整数！'); return; }
+            if (exp2CurrentRound.excludedAges.includes(guess)) { alert('这个年龄已经被排除啦！'); return; }
+
+            if (exp2CurrentRound.version === 'challenge' && exp2CurrentRound.history.length === 0) {
+                exp2CurrentRound.startTime = Date.now();
+                exp2CurrentRound.timerInterval = setInterval(() => {
+                    exp2CurrentRound.currentTime = Math.floor((Date.now() - exp2CurrentRound.startTime)/1000);
+                    const m = Math.floor(exp2CurrentRound.currentTime/60);
+                    const s = exp2CurrentRound.currentTime%60;
+                    document.getElementById('exp2-timer').textContent = `⏱️ ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }, 1000);
+            }
+
+            exp2CurrentRound.guessedCells.push(guess);
+            let result, fb;
+            if (guess > exp2CurrentRound.targetAge) {
+                result = 'high';
+                for (let i=guess; i<=exp2CurrentRound.max; i++) if(!exp2CurrentRound.excludedAges.includes(i)) exp2CurrentRound.excludedAges.push(i);
+                exp2CurrentRound.max = guess-1;
+                fb = `猜大了！年龄小于 ${guess} 岁`;
+                document.getElementById('exp2-feedback').className = 'feedback-message show feedback-high';
+            } else if (guess < exp2CurrentRound.targetAge) {
+                result = 'low';
+                for (let i=exp2CurrentRound.min; i<=guess; i++) if(!exp2CurrentRound.excludedAges.includes(i)) exp2CurrentRound.excludedAges.push(i);
+                exp2CurrentRound.min = guess+1;
+                fb = `猜小了！年龄大于 ${guess} 岁`;
+                document.getElementById('exp2-feedback').className = 'feedback-message show feedback-low';
+            } else {
+                result = 'correct';
+                fb = `恭喜！猜对了！年龄就是 ${guess} 岁`;
+                document.getElementById('exp2-feedback').className = 'feedback-message show feedback-correct';
+                
+                if (exp2CurrentRound.timerInterval) {
+                    clearInterval(exp2CurrentRound.timerInterval);
+                    exp2CurrentRound.timerInterval = null;
+                }
+                
+                saveExp2Round();
+                exp2CurrentRound.roundCompleted = true;
+                
+                document.getElementById('exp2-completed-round-number').textContent = exp2Rounds.length;
+                document.getElementById('exp2-next-round-number').textContent = exp2Rounds.length + 1;
+                document.getElementById('exp2-next-round').classList.add('show');
+            }
+            document.getElementById('exp2-feedback').textContent = fb;
+            addExp2History(guess, result);
+            updateExp2Display();
+            input.value = '';
+        });
+
+        document.getElementById('exp2-start-next-round').addEventListener('click', () => {
+            startNewExp2Round();
+        });
+
+        function resetExp2Round() {
+            if (exp2CurrentRound.roundCompleted) {
+                alert('本轮已经完成，不能重置。如需重新开始，请点击“开始下一轮”开始新的一轮。');
+                return;
+            }
+            
+            if (exp2CurrentRound.timerInterval) {
+                clearInterval(exp2CurrentRound.timerInterval);
+                exp2CurrentRound.timerInterval = null;
+            }
+            exp2CurrentRound = {
+                targetAge: Math.floor(Math.random() * 31) + 20,
+                min: 20, max: 50,
+                history: [], excludedAges: [], guessedCells: [], totalGuesses: 0,
+                version: exp2CurrentRound.version,
+                startTime: null, timerInterval: null, currentTime: 0,
+                roundCompleted: false
+            };
+            document.getElementById('exp2-history').innerHTML = '';
+            document.getElementById('exp2-feedback').className = 'feedback-message';
+            document.getElementById('exp2-feedback').style.display = 'none';
+            updateExp2Display();
+        }
+
+        document.getElementById('exp2-reset-round').addEventListener('click', resetExp2Round);
+
+        // ==================== 实验二提交 ====================
+        document.getElementById('exp2-submit').addEventListener('click', async () => {
+            if (exp2CurrentRound.history.length > 0 && !exp2CurrentRound.roundCompleted) {
+                if (!confirm('当前轮还未完成，是否放弃本轮数据直接提交已保存的轮次？')) {
+                    return;
+                }
+            }
+            
+            if (exp2Rounds.length === 0) {
+                alert('至少需要完成一轮实验才能提交！');
+                return;
+            }
+
+            const statusDiv = document.getElementById('exp2-submit-status');
+            statusDiv.className = 'submit-status';
+            statusDiv.textContent = '⏳ 正在提交数据...';
+            statusDiv.style.display = 'block';
+
+            let successCount = 0;
+            let failCount = 0;
+
+            for (let i = 0; i < exp2Rounds.length; i++) {
+                const round = exp2Rounds[i];
+                const data = {
+                    class: currentUser.class,
+                    name: currentUser.name,
+                    seatNumber: currentUser.seatNumber,
+                    step: '实验二',
+                    stepName: '规律验证',
+                    version: round.version === 'basic' ? '基础版' : round.version === 'explore' ? '探究版' : '挑战版',
+                    targetAge: round.targetAge,
+                    guessHistory: round.guessHistory,
+                    firstGuess: round.firstGuess,
+                    totalGuesses: round.totalGuesses,
+                    roundIndex: i + 1,
+                    totalRounds: exp2Rounds.length,
+                    timestamp: new Date().toISOString()
+                };
+
+                if (round.timeSpent) {
+                    data.timeSpent = round.timeSpent;
+                }
+
+                try {
+                    const res = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (res.ok) {
+                        successCount++;
+                        statusDiv.textContent = `⏳ 正在提交... (${successCount}/${exp2Rounds.length})`;
+                    } else {
+                        failCount++;
+                        console.error(`第${i+1}轮提交失败:`, await res.text());
+                    }
+                } catch (e) {
+                    failCount++;
+                    console.error(`第${i+1}轮网络错误:`, e);
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            if (failCount === 0) {
+                statusDiv.className = 'submit-status success';
+                statusDiv.textContent = `✓ 全部 ${successCount} 轮数据提交成功！`;
+                
+                // ===== 新增：保存实验二统计数据到 exp2Summary =====
+                exp2Summary = {
+                    rounds: [...exp2Rounds],
+                    minGuesses: Math.min(...exp2Rounds.map(r => r.totalGuesses)),
+                    maxGuesses: Math.max(...exp2Rounds.map(r => r.totalGuesses)),
+                    totalRounds: exp2Rounds.length
+                };
+                
+                exp2Rounds = [];
+                document.getElementById('exp2-completed-rounds').textContent = '0';
+                document.getElementById('exp2-rounds-list').innerHTML = '';
+                document.getElementById('exp2-round-counter').textContent = '1';
+                document.getElementById('exp2-next-round').classList.remove('show');
+                
+                setTimeout(() => showPage('conclusion-page'), 1500);
+            } else {
+                statusDiv.className = 'submit-status error';
+                statusDiv.textContent = `❌ 提交完成：${successCount}轮成功，${failCount}轮失败，请重试失败的轮次。`;
+            }
+        });
+
+        // ==================== 实验结论 ====================
+        document.getElementById('app7').addEventListener('change', function() {
+            document.getElementById('other-input-container').style.display = this.checked ? 'block' : 'none';
+        });
+
+        document.getElementById('conclusion-submit').addEventListener('click', async () => {
+            const fillBlank = {
+                q1: document.getElementById('fill1').value,
+                q2: document.getElementById('fill2').value,
+                q3: document.getElementById('fill3').value,
+                q4: document.getElementById('fill4').value,
+                q5: document.getElementById('fill5').value,
+                q6: document.getElementById('fill6').value
+            };
+            
+            // ===== 获取判断题数据 =====
+            const canUse = document.getElementById('canUse').checked;
+            const cannotUse = document.getElementById('cannotUse').checked;
+            const judgeReason = document.getElementById('judgeReason').value;
+            
+            const apps = [];
+            if (document.getElementById('app1').checked) apps.push('查字典');
+            if (document.getElementById('app2').checked) apps.push('找快递（按编号）');
+            if (document.getElementById('app3').checked) apps.push('翻电话本');
+            if (document.getElementById('app4').checked) apps.push('猜商品价格');
+            if (document.getElementById('app5').checked) apps.push('图书馆找书');
+            if (document.getElementById('app6').checked) apps.push('找学号');
+            const other = document.getElementById('app7').checked ? document.getElementById('app-other').value : '';
+            const common = document.getElementById('common-point').value;
+
+            const data = {
+                class: currentUser.class,
+                name: currentUser.name,
+                seatNumber: currentUser.seatNumber,
+                step: '实验结论',
+                conclusion: {
+                    fillBlank,
+                    judgeScenario: {
+                        canUse: canUse,
+                        cannotUse: cannotUse,
+                        reason: judgeReason
+                    },
+                    applications: { selected: apps, other, commonPoint: common }
+                },
+                timestamp: new Date().toISOString()
+            };
+
+            const statusDiv = document.getElementById('conclusion-submit-status');
+            statusDiv.className = 'submit-status';
+            statusDiv.textContent = '⏳ 提交中...';
+            statusDiv.style.display = 'block';
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (res.ok) {
+                    statusDiv.className = 'submit-status success';
+                    statusDiv.textContent = '🎉 实验完成，感谢参与！';
+                } else {
+                    statusDiv.className = 'submit-status error';
+                    statusDiv.textContent = '❌ 提交失败，请稍后重试';
+                }
+            } catch (e) {
+                statusDiv.className = 'submit-status error';
+                statusDiv.textContent = '❌ 网络错误，提交失败';
+            }
+        });
+
+        // ==================== 检查本地存储自动登录 ====================
+        (function() {
+            const saved = localStorage.getItem('currentUser');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                document.getElementById('exp1-student-info').textContent = `${currentUser.class} ${currentUser.name} (${currentUser.seatNumber}号)`;
+                document.getElementById('exp2-student-info').textContent = `${currentUser.class} ${currentUser.name} (${currentUser.seatNumber}号)`;
+                document.getElementById('conclusion-student-info').textContent = `${currentUser.class} ${currentUser.name} (${currentUser.seatNumber}号)`;
+                resetExp1Round();
+                showPage('exp1-page');
+            }
+        })();
+    </script>
+</body>
+</html>
